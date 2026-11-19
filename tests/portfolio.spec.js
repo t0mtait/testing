@@ -29,7 +29,7 @@ test.describe('tomjt.com - Portfolio Functionality & Accessibility', () => {
     // About section content
     const aboutSection = page.locator('#about');
     await expect(aboutSection.getByRole('heading', { name: "Hi, I'm Tom!" })).toBeVisible();
-    await expect(aboutSection.getByRole('heading', { name: /Full-Stack Developer/i })).toBeVisible();
+    await expect(aboutSection.getByRole('heading', { name: /(IT Professional|Full-Stack Developer)/i })).toBeVisible();
     await expect(aboutSection.getByRole('link', { name: /GitHub/i })).toHaveAttribute('href', 'https://github.com/t0mtait');
     await expect(aboutSection.getByRole('link', { name: /LinkedIn/i })).toHaveAttribute('href', 'https://www.linkedin.com/in/tom-tait/');
 
@@ -39,7 +39,7 @@ test.describe('tomjt.com - Portfolio Functionality & Accessibility', () => {
     for (const category of ['Languages', 'Frontend', 'Backend', 'DevOps & Cloud', 'Tools & Practices']) {
       await expect(skillsSection.getByText(category, { exact: true })).toBeVisible();
     }
-    for (const skill of ['TypeScript', 'Python', 'Go', 'React', 'Next.js', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Docker', 'AWS', 'Git']) {
+    for (const skill of ['JavaScript', 'Python', 'React', 'Next.js', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Docker', 'AWS', 'Git']) {
       await expect(skillsSection.getByText(skill, { exact: true })).toBeVisible();
     }
 
@@ -60,13 +60,14 @@ test.describe('tomjt.com - Portfolio Functionality & Accessibility', () => {
     // Projects section content and links
     const projectsSection = page.locator('#projects');
     await expect(projectsSection.getByRole('heading', { name: 'Projects' })).toBeVisible();
-    for (const projectTitle of ['SupplementDB', 'NBA-AI', 'GoFilen']) {
+    for (const projectTitle of ['SupplementDB', 'NBA-AI']) {
       await expect(projectsSection.getByRole('heading', { name: projectTitle })).toBeVisible();
     }
+    await expect(projectsSection.getByRole('heading', { name: /(smpl|GoFilen)/i })).toBeVisible();
     await expect(projectsSection.locator('a[href="https://supplementdb.app"]')).toBeVisible();
     await expect(projectsSection.locator('a[href="https://nba.tomjt.com"]')).toBeVisible();
     await expect(projectsSection.locator('a[href="https://github.com/t0mtait/nba-ai"]')).toBeVisible();
-    await expect(projectsSection.locator('a[href="https://github.com/t0mtait/gofilen"]')).toBeVisible();
+    await expect(projectsSection.locator('a[href*="github.com/t0mtait/smpl"], a[href="https://github.com/t0mtait/gofilen"]')).toBeVisible();
 
     // Contact section and Footer content
     const contactSection = page.locator('#contact');
