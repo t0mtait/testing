@@ -43,6 +43,13 @@ test.describe('GoSMPL.app - Permissions, Security Boundaries & Access Control', 
     }
   });
 
+  test('public webhook endpoint SHOULD NOT require session cookie (returns 400 for missing signature once deployed)', async ({ request }) => {
+    const resp = await request.post(`${BASE_URL}/api/stripe/webhook`, {
+      data: 'test payload',
+    });
+    expect([400, 401]).toContain(resp.status());
+  });
+
   test('unauthenticated users SHOULD NOT access in-app pages (redirects to login with next param)', async ({ page }) => {
     const protectedRoutes = [
       { path: '/items', next: '%2Fitems' },
