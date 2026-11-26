@@ -2,78 +2,134 @@
 const { defineConfig, devices } = require('@playwright/test');
 
 /**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// require('dotenv').config();
-
-/**
+ * Enhanced Cross-Platform, Device, Locale & Theme Test Matrix
  * @see https://playwright.dev/docs/test-configuration
  */
 module.exports = defineConfig({
   testDir: './tests',
-  /* Run tests in files in parallel */
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  retries: process.env.CI ? 2 : 1,
+  workers: process.env.CI ? 2 : 4,
+  timeout: 30000,
+  expect: {
+    timeout: 7000,
+  },
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['json', { outputFile: 'test-results/results.json' }],
+  ],
   use: {
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    // baseURL: 'http://127.0.0.1:3000',
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    actionTimeout: 10000,
+    navigationTimeout: 15000,
   },
 
-  /* Configure projects for major browsers */
   projects: [
+    /* Desktop Chrome - Light Theme */
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'desktop-chrome-light',
+      use: {
+        ...devices['Desktop Chrome'],
+        colorScheme: 'light',
+      },
     },
 
+    /* Desktop Chrome - Dark Theme */
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      name: 'desktop-chrome-dark',
+      use: {
+        ...devices['Desktop Chrome'],
+        colorScheme: 'dark',
+      },
     },
 
-    // {
-    //   name: 'webkit',
-    //   use: { ...devices['Desktop Safari'] },
-    // },
+    /* Desktop Firefox */
+    {
+      name: 'desktop-firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        colorScheme: 'dark',
+      },
+    },
 
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
+    /* Mobile Android - Pixel 7 */
+    {
+      name: 'mobile-chrome-pixel',
+      use: {
+        ...devices['Pixel 7'],
+        colorScheme: 'dark',
+      },
+    },
 
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    /* Mobile iOS - iPhone 14 (Chromium touch & viewport emulation) */
+    {
+      name: 'mobile-safari-iphone',
+      use: {
+        ...devices['iPhone 14'],
+        defaultBrowserType: 'chromium',
+        colorScheme: 'light',
+      },
+    },
+
+    /* Tablet - iPad Pro 11 */
+    {
+      name: 'tablet-ipad-pro',
+      use: {
+        ...devices['iPad Pro 11'],
+        defaultBrowserType: 'chromium',
+        colorScheme: 'dark',
+      },
+    },
+
+    /* Regional Constraints: United Kingdom (en-GB, London timezone & locale) */
+    {
+      name: 'regional-en-gb',
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'en-GB',
+        timezoneId: 'Europe/London',
+        geolocation: { latitude: 51.5074, longitude: -0.1278 },
+        permissions: ['geolocation'],
+      },
+    },
+
+    /* Regional Constraints: Germany / EU (de-DE, Berlin timezone & locale) */
+    {
+      name: 'regional-de-de',
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'de-DE',
+        timezoneId: 'Europe/Berlin',
+        geolocation: { latitude: 52.5200, longitude: 13.4050 },
+        permissions: ['geolocation'],
+      },
+    },
+
+    /* Regional Constraints: Japan / Asia (ja-JP, Tokyo timezone & locale) */
+    {
+      name: 'regional-ja-jp',
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'ja-JP',
+        timezoneId: 'Asia/Tokyo',
+        geolocation: { latitude: 35.6762, longitude: 139.6503 },
+        permissions: ['geolocation'],
+      },
+    },
+
+    /* Regional Constraints: Canada (fr-CA, Toronto timezone & locale) */
+    {
+      name: 'regional-fr-ca',
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'fr-CA',
+        timezoneId: 'America/Toronto',
+        geolocation: { latitude: 43.6532, longitude: -79.3832 },
+        permissions: ['geolocation'],
+      },
+    },
   ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://127.0.0.1:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });
-

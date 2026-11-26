@@ -4,12 +4,15 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:nightly": "node scripts/run-nightly-tests.mjs",
+    "test:quick": "node scripts/run-nightly-tests.mjs --quick",
     "test:report": "playwright show-report"
   },
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Comprehensive E2E and cross-device testing suite for SupplementDB and GoSMPL",
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
     "@playwright/test": "^1.44.1",
     "@types/node": "^20.12.12"
   }

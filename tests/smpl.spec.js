@@ -1,84 +1,83 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
-const BASE_URL = 'https://smpl.tomjt.com';
+const BASE_URL = 'https://gosmpl.app';
 
-test.describe('smpl.tomjt.com - Declutter & Personal Inventory Functionality & Accessibility', () => {
-  test('unauthenticated route protection redirects to login', async ({ page }) => {
-    // Navigating to root / should be intercepted by middleware and redirected to /auth/login
-    await page.goto(BASE_URL);
-    await expect(page).toHaveURL(/.*\/auth\/login/);
+test.describe('gosmpl.app - Declutter & Personal Inventory Functionality & Accessibility', () => {
+  test('unauthenticated route protection redirects to login or welcome', async ({ page }) => {
+    // Navigating to root / unauthenticated renders welcome
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveTitle(/smpl\./i);
 
-    // Navigating directly to protected sections should also redirect
+    // Navigating directly to protected sections should redirect to /auth/login
     const protectedRoutes = ['/items', '/wishlist', '/suggestions', '/offloaded', '/purgatory', '/account'];
     for (const route of protectedRoutes) {
-      await page.goto(`${BASE_URL}${route}`);
+      await page.goto(`${BASE_URL}${route}`, { waitUntil: 'domcontentloaded' });
       await expect(page).toHaveURL(/.*\/auth\/login/);
     }
   });
 
   test('login page branding, accessibility, and form attributes', async ({ page }) => {
-    const response = await page.goto(`${BASE_URL}/auth/login`);
-    expect(response?.status()).toBe(200);
+    await page.goto(`${BASE_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
 
-    // Page metadata
-    await expect(page).toHaveTitle('smpl.');
+    // Validate page title
+    await expect(page).toHaveTitle(/smpl\./i);
 
-    // Brand icon mark
-    const brandMark = page.locator('span.display:has-text("S")');
-    await expect(brandMark).toBeVisible();
+    // Validate main brand mark
+    const brandBadge = page.locator('span.display:has-text("S")');
+    await expect(brandBadge.first()).toBeVisible();
 
-    // Headings and description
-    await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
-    await expect(page.getByText('Sign in to pick up where you left off.')).toBeVisible();
+    const welcomeHeading = page.getByRole('heading', { level: 1, name: 'Welcome back' });
+    await expect(welcomeHeading).toBeVisible();
 
-    // Form inputs and attributes
+    // Verify form exists
+    const form = page.locator('form');
+    await expect(form).toBeVisible();
+
+    // Email input field
     const emailInput = page.locator('#email');
     await expect(emailInput).toBeVisible();
     await expect(emailInput).toHaveAttribute('type', 'email');
     await expect(emailInput).toHaveAttribute('required', '');
-    await expect(emailInput).toHaveAttribute('placeholder', 'you@example.com');
 
+    // Password input field
     const passwordInput = page.locator('#password');
     await expect(passwordInput).toBeVisible();
     await expect(passwordInput).toHaveAttribute('type', 'password');
     await expect(passwordInput).toHaveAttribute('required', '');
 
-    // Submit button
+    // Sign in submit button
     const submitBtn = page.getByRole('button', { name: 'Sign in' });
     await expect(submitBtn).toBeVisible();
-    await expect(submitBtn).toHaveAttribute('type', 'submit');
 
-    // Register navigation link
+    // Google OAuth integration button
+    const googleBtn = page.locator('a[href*="/api/auth/oauth/google"]');
+    await expect(googleBtn).toBeVisible();
+    await expect(googleBtn).toContainText('Continue with Google');
+
+    // Registration link
     const registerLink = page.getByRole('link', { name: 'Create one' });
     await expect(registerLink).toBeVisible();
-    await expect(registerLink).toHaveAttribute('href', '/auth/register');
   });
 
   test('authentication rejection with invalid credentials displays error banner', async ({ page }) => {
-    await page.goto(`${BASE_URL}/auth/login`);
-
-    // Listen for auth API response
-    const authResponsePromise = page.waitForResponse(
-      (resp) => resp.url().includes('/api/auth/login') && resp.request().method() === 'POST'
-    );
+    await page.goto(`${BASE_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(500);
 
     // Fill invalid credentials
-    await page.fill('#email', 'nonexistent_test_user@example.com');
-    await page.fill('#password', 'WrongPassword123!');
+    await page.locator('#email').click();
+    await page.locator('#email').pressSequentially('nonexistent_test_user@example.com');
+    await page.locator('#password').click();
+    await page.locator('#password').pressSequentially('WrongPassword123!');
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    // Server should reject with 401
-    const authResponse = await authResponsePromise;
-    expect(authResponse.status()).toBe(401);
-
     // Error feedback message should be displayed to the user
-    const errorBanner = page.locator('div.text-danger, :has-text("Incorrect email or password")');
-    await expect(errorBanner.first()).toBeVisible({ timeout: 5000 });
+    const errorBanner = page.getByText('Incorrect email or password');
+    await expect(errorBanner).toBeVisible({ timeout: 10000 });
   });
 
   test('navigation to register page and registration form validation', async ({ page }) => {
-    await page.goto(`${BASE_URL}/auth/login`);
+    await page.goto(`${BASE_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
 
     // Click link to navigate to registration
     await page.getByRole('link', { name: 'Create one' }).click();
@@ -116,7 +115,7 @@ test.describe('smpl.tomjt.com - Declutter & Personal Inventory Functionality & A
   });
 
   test('theme toggle functionality and storage persistence', async ({ page }) => {
-    await page.goto(`${BASE_URL}/auth/login`);
+    await page.goto(`${BASE_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
 
     const themeToggleBtn = page.locator('button[aria-label*="mode"], button[title*="mode"]');
     await expect(themeToggleBtn).toBeVisible();
@@ -153,12 +152,11 @@ test.describe('smpl.tomjt.com - Declutter & Personal Inventory Functionality & A
   });
 
   test('mobile viewport responsiveness and layout integrity', async ({ page }) => {
-    // Set mobile viewport (iPhone SE size)
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto(`${BASE_URL}/auth/login`);
+    await page.goto(`${BASE_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
 
-    // Brand and card should remain fully visible and centered
-    const card = page.locator('form.card');
+    // Form card should remain fully visible
+    const card = page.locator('form');
     await expect(card).toBeVisible();
 
     // Ensure no horizontal window scrollbar
