@@ -122,11 +122,11 @@ test.describe('GoSMPL.app - Permissions, Security Boundaries & Access Control', 
     await expect(pricing).toBeVisible();
 
     // Verify Pro features list:
-    // 1. AI Advisor
-    const aiAdvisor = pricing.locator('li:has-text("AI Advisor"), td:has-text("AI Advisor")');
-    expect(await aiAdvisor.count()).toBeGreaterThan(0);
+    // 1. Everything in Free (includes Wishlist)
+    const everythingInFree = pricing.locator('li:has-text("Everything in Free")');
+    expect(await everythingInFree.count()).toBeGreaterThan(0);
 
-    // 2. Wishlist
+    // 2. Wishlist (included in Free & Pro)
     const wishlist = pricing.locator('li:has-text("Wishlist"), td:has-text("Wishlist")');
     expect(await wishlist.count()).toBeGreaterThan(0);
 

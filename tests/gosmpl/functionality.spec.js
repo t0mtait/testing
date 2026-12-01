@@ -20,7 +20,7 @@ test.describe('GoSMPL.app - Application Functionality & User Flows', () => {
     // Hero section copy
     const headline = page.locator('h1.display');
     await expect(headline).toBeVisible();
-    await expect(headline).toContainText('Know what you own');
+    await expect(headline).toContainText('Stop impulse buying');
   });
 
   test('welcome page navigation anchors and sections exist', async ({ page }) => {
